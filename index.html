@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Monchef · Manual de marca</title>
-<meta name="description" content="Manual de marca interactivo de Monchef: imagotipo, versiones, íconos, color, tipografía, patrón, usos incorrectos, aplicaciones, intros animadas y descargas.">
+<meta name="description" content="Manual de marca interactivo de Monchef: imagotipo, versiones, íconos, color, tipografía, usos, patrón, aplicaciones, intros animadas y descargas.">
 <meta name="theme-color" content="#B9D096">
 <link rel="preload" href="fonts/mosean-monchef.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/montserrat-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -15,250 +15,252 @@
 
 <div class="loader" id="loader" aria-hidden="true"><canvas></canvas><button class="skip" type="button">Saltar intro</button></div>
 
+<div id="tx" aria-hidden="true"><div class="pn"></div><div class="lb"><span class="tc" id="txc"></span><span class="tn" id="txt"></span></div></div>
+
 <header class="top" id="top">
-  <a class="home" href="#inicio" aria-label="Monchef, ir al inicio" data-logo="principal"></a>
+  <a class="home" href="#inicio" data-go="inicio" aria-label="Monchef, ir a la portada" data-logo-k="principal" data-logo-s="color"></a>
   <div class="where" id="where">Brandbook</div>
-  <button class="carta-btn" id="cartaBtn" type="button" aria-expanded="false" aria-controls="carta">
-    <svg class="pbowl" viewBox="0 0 30 20" aria-hidden="true"><defs><clipPath id="pbc"><path d="M1 3q14 4 28 0q-1 16-14 16T1 3z"/></clipPath></defs>
-      <path d="M1 3q14 4 28 0q-1 16-14 16T1 3z" fill="none" stroke="currentColor" stroke-width="1.6"/>
-      <rect class="fill" clip-path="url(#pbc)" x="0" y="20" width="30" height="20" fill="#CE294A"/></svg>
-    <span class="t">La carta</span>
-  </button>
+  <div class="tr">
+    <span class="nav"><button id="prev" type="button" aria-label="Lámina anterior"><svg viewBox="0 0 16 16"><path d="M3 10l5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button><span class="count" id="count" aria-live="polite">01 / 17</span><button id="next" type="button" aria-label="Lámina siguiente"><svg viewBox="0 0 16 16"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button></span>
+    <button class="carta-btn" id="cartaBtn" type="button" aria-expanded="false" aria-controls="carta">
+      <svg class="pbowl" viewBox="0 0 30 20" aria-hidden="true"><defs><clipPath id="pbc"><path d="M1 3q14 4 28 0q-1 16-14 16T1 3z"/></clipPath></defs>
+        <rect class="fill" clip-path="url(#pbc)" x="0" y="20" width="30" height="20" fill="#CE294A"/>
+        <path d="M1 3q14 4 28 0q-1 16-14 16T1 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+      <span class="t">La carta</span>
+    </button>
+  </div>
 </header>
+<nav id="ticks" aria-label="Láminas"></nav>
+
 
 <nav class="carta" id="carta" aria-label="Índice del manual">
-  <button class="x" type="button" aria-label="Cerrar la carta">✕</button>
-  <div class="card">
-    <h2>La carta</h2>
-    <p class="sub">Manual de marca Monchef · elige un tiempo</p>
-    <div id="cartaList"></div>
-    <p class="cr">Diseñado por <a href="https://thomgraphics.com" target="_blank" rel="noopener">ThomGraphics</a></p>
-  </div>
+  <button class="x" type="button" aria-label="Cerrar la carta"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.8"/></svg></button>
+  <div class="card"><h2>La carta</h2><p class="sub">Manual de marca Monchef · elige un tiempo</p><div class="menu" id="cartaList"></div>
+    <p class="cr">Diseñado por <a href="https://thomgraphics.com" target="_blank" rel="noopener">ThomGraphics</a></p></div>
 </nav>
 
-<main>
-<!-- ============ PORTADA ============ -->
-<section class="hero" id="inicio" data-name="Brandbook">
+<main id="deck">
+<section class="slide hero t-verde rice" id="inicio" data-t="Portada" data-chap="0">
   <p class="ghost t" aria-hidden="true">BRAND<span>BOOK</span></p>
-  <div class="hero-c">
-    <h1>Monchef · Manual de marca</h1>
-    <div class="hero-logo" id="heroLogo" role="img" aria-label="Logotipo Monchef"></div>
-  </div>
+  <div class="hero-c"><h1 class="sr">Monchef · Manual de marca</h1><div class="hero-logo" id="heroLogo" role="img" aria-label="Logotipo Monchef"></div></div>
   <p class="ghost b" aria-hidden="true">BRAND<span>BOOK</span></p>
   <canvas class="grains" id="grains" aria-hidden="true"></canvas>
   <div class="hero-meta">
-    <span class="hint"><i></i><span class="h-fine">Mueve el cursor y haz clic para servir arroz</span><span class="h-touch">Toca la pantalla para servir arroz</span></span>
-    <span class="hint" style="background:transparent;padding-left:0">Manual de marca interactivo · V 1.0</span>
+    <span class="hint"><i></i><span class="h-fine">Clic para servir arroz · gira la perilla para avanzar</span><span class="h-touch">Toca para servir arroz · desliza hacia arriba para avanzar</span></span>
+    <span class="hint ghosted">Manual de marca interactivo · V 1.0 · 2026</span>
   </div>
 </section>
 
-<!-- ============ IMAGOTIPO ============ -->
-<section class="band imago" id="imagotipo" data-name="Imagotipo">
-  <div class="wrap imago-grid">
-    <div class="imago-txt">
+<section class="slide t-vino dk rice" id="la-carta" data-t="La carta" data-chap="0">
+  <div class="sl split carta-sl">
+    <div class="fx">
+      <p class="kick"><b>/02</b> Bienvenida</p>
+      <h2 class="tt">La carta</h2>
+      <p class="lead">Este manual se recorre como un menú: entradas, platos fuertes, postres y algo para llevar. Gira la perilla para pasar de lámina o elige un tiempo.</p>
+      <div class="carta-logo" data-logo-k="principal" data-logo-s="blanco"></div>
+    </div>
+    <div class="menu fx" id="menuSlide" style="--i:2"></div>
+  </div>
+</section>
+
+<section class="slide t-crema paper" id="imagotipo" data-t="Imagotipo" data-chap="A">
+  <div class="sl split imago">
+    <div class="fx">
       <p class="kick"><b>/03</b> Entrada · el concepto</p>
       <h2 class="tt">Imagotipo</h2>
-      <p class="lead">La marca Monchef es un imagotipo que captura de manera simbólica <strong>la experiencia de la comida en un bowl</strong>, fusionada con una tipografía dinámica que comunica la innovación y la calidad que distinguen a la marca.</p>
-      <p class="lead">Con esta combinación de elementos gráficos y tipográficos, Monchef se posiciona como referente en gastronomía: una experiencia culinaria excepcional y vanguardista.</p>
-      <div class="ex-steps" id="exSteps"><span data-s="0">Marca servida</span><span data-s="1">Despiece</span><span data-s="2">Ingredientes</span></div>
-      <p class="note"><span class="h-fine">Baja con la rueda: la marca se separa en sus tres ingredientes.</span><span class="h-touch">Desliza hacia abajo: la marca se separa en sus tres ingredientes.</span></p>
+      <p class="lead">Monchef captura de manera simbólica <strong>la experiencia de la comida en un bowl</strong>, fusionada con una tipografía dinámica que comunica innovación y calidad.</p>
+      <p class="lead">Con esta combinación de elementos gráficos y tipográficos, la marca se posiciona como una experiencia culinaria excepcional y vanguardista.</p>
+      <div class="seg steps" id="exSteps" role="group" aria-label="Vista del imagotipo"><button type="button" data-e="0" class="on">Marca servida</button><button type="button" data-e="0.55">Despiece</button><button type="button" data-e="1">Ingredientes</button></div>
     </div>
-    <div class="ex-track" id="exTrack">
-      <div class="ex-stick"><div class="ex-fig" id="exFig"></div></div>
-    </div>
+    <div class="ex-col fx" style="--i:2"><div class="ex-fig" id="exFig"></div><p class="ex-legend"><span><i style="background:#CE294A"></i>Tipografía dinámica</span><span><i style="background:#DAAF7B"></i>Granos de arroz</span><span><i style="background:#4D272D"></i>El bowl</span></p></div>
   </div>
 </section>
 
-<!-- ============ MARCA PRINCIPAL / SECUNDARIA ============ -->
-<section class="band marca" id="marca" data-name="Marca principal y secundaria">
-  <div class="wrap">
-    <p class="kick"><b>/04</b> Plato fuerte · versiones</p>
-    <h2 class="tt">Marca principal y secundaria</h2>
-    <p class="lead">La <strong>principal</strong> reproduce la marca en su color y aplicación corporativa: es la que se usa siempre que sea posible. La <strong>secundaria</strong> se prioriza para fines publicitarios y redes sociales. Prueba cada versión sobre los fondos de la paleta.</p>
-    <div class="pg-grid">
+<section class="slide t-rosa paper" id="marca" data-t="Marca principal y secundaria" data-chap="A">
+  <div class="sl">
+    <div class="head fx"><div><p class="kick"><b>/04</b> Entrada · versiones</p><h2 class="tt">Principal y secundaria</h2></div>
+      <p class="lead">La <strong>principal</strong> es la marca corporativa: se usa siempre que sea posible. La <strong>secundaria</strong> se prioriza en publicidad y redes. Pruébalas sobre la paleta.</p></div>
+    <div class="pg-grid fx" style="--i:2">
       <div class="ctl">
         <div><h4>Versión</h4><div class="seg" id="pgVer" role="group" aria-label="Versión de la marca"><button type="button" class="on" data-v="principal">Principal</button><button type="button" data-v="secundaria">Secundaria</button></div></div>
         <div><h4>Fondo</h4><div class="sw" id="pgBg" role="group" aria-label="Color de fondo"></div></div>
         <div><h4>Color del logo</h4><div class="chips" id="pgCol" role="group" aria-label="Color del logo"></div></div>
-        <div>
-          <label class="tog"><input type="checkbox" id="pgPz"> Mostrar zona de protección</label>
-          <label class="tog" style="flex-direction:column;align-items:stretch;gap:6px"><span style="display:flex;justify-content:space-between">Ancho en pantalla <output id="pgSzO">360 px</output></span>
-            <input class="range" type="range" id="pgSz" min="60" max="640" value="360" aria-label="Ancho del logo en píxeles"></label>
-          <p class="size-warn" id="pgWarn" aria-live="polite"></p>
+        <div class="row-t">
+          <label class="tog"><input type="checkbox" id="pgPz" role="switch"><span>Zona de protección</span></label>
+          <label class="tog"><input type="checkbox" id="pgMin" role="switch"><span>Ver a tamaño mínimo</span></label>
         </div>
       </div>
       <div class="stage" id="pgStage">
-        <div class="lg" id="pgLogo"><div class="pz" id="pgPzBox"><b style="top:-18px;left:0">X</b><b style="right:-16px;top:0">X</b></div></div>
+        <div class="lg" id="pgLogo"><div class="pz" id="pgPzBox"><b class="xa">X</b><b class="xb">X</b></div></div>
         <div class="info"><span class="badge" id="pgCr"></span><span class="badge" id="pgRec"></span></div>
       </div>
     </div>
-    <p class="note">Zona de protección (X = media altura del bowl) y tamaños mínimos (120 px digital · 3 cm impreso; íconos 48 px) son recomendaciones complementarias de este manual: el brandbook original no las define.</p>
+    <p class="note fx" style="--i:3">Zona de protección (X = media altura del bowl) y tamaño mínimo (120 px digital · 3 cm impreso; íconos 48 px): recomendaciones complementarias de este manual.</p>
   </div>
 </section>
 
-<!-- ============ ICONOS ============ -->
-<section class="band iconos" id="iconos" data-name="Íconos y símbolos">
-  <div class="wrap">
-    <p class="kick"><b>/06</b> Guarnición · alternativos</p>
-    <h2 class="tt">Íconos y símbolos</h2>
-    <p class="lead">Versiones reducidas para publicidad y redes sociales: avatar, sticker, favicon, sellos. Elige uno y gíralo: el bowl en 3D muestra cómo vive la marca fuera de la pantalla.</p>
-    <div class="ico-grid">
-      <div class="ico-cards" id="icoCards"></div>
-      <div class="three" id="three">
-        <span class="hint3"><span class="h-fine">Arrastra para girar</span><span class="h-touch">Desliza para girar</span></span>
+<section class="slide t-vino dk rice" id="iconos" data-t="Íconos y símbolos" data-chap="B">
+  <div class="sl">
+    <div class="head fx"><div><p class="kick"><b>/06</b> Plato fuerte · alternativos</p><h2 class="tt">Íconos y símbolos</h2></div>
+      <p class="lead">Para publicidad y redes: avatar, sticker, favicon, sellos. Elige uno y gíralo; el bowl en 3D muestra cómo vive la marca fuera de la pantalla.</p></div>
+    <div class="ico-grid fx" style="--i:2">
+      <div class="ico-cards" id="icoCards" role="group" aria-label="Íconos"></div>
+      <div class="three" id="three" data-noswipe>
+        <span class="hint3"><span class="h-fine">Arrastra para girar</span><span class="h-touch">Desliza a los lados para girar</span></span>
         <div class="fallback" id="threeFb"></div>
-        <div class="bar"><div class="chips" id="threeCol"></div><button class="jump" id="jump" type="button">¡Salta!</button></div>
+        <div class="bar"><div class="chips" id="threeCol" role="group" aria-label="Combinación 3D"></div><button class="jump" id="jump" type="button">¡Salta!</button></div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ============ COLOR ============ -->
-<section class="band color" id="color" data-name="Color">
-  <div class="wrap">
-    <p class="kick"><b>/07</b> Salsas · la paleta</p>
-    <h2 class="tt">Colores</h2>
-    <p class="lead">El color sistematiza todas las comunicaciones de la marca: tres primarios y dos secundarios. <span class="h-fine">Haz clic en</span><span class="h-touch">Toca</span> un color para copiar su valor.</p>
-  </div>
-  <div class="swatches" id="swatches"></div>
-  <div class="wrap mx-wrap">
-    <div>
-      <h3 class="tt" style="font-size:clamp(32px,4vw,48px)">Combinaciones legibles</h3>
-      <p class="lead" style="font-size:15px">Contraste de cada color de texto sobre cada fondo (WCAG 2.2). Las celdas atenuadas no llegan a 3:1 y no se recomiendan para texto. Elige una para probarla.</p>
-      <div class="scroll"><table class="mx" id="mx"></table></div>
-    </div>
-    <div class="sample" id="sample"><div><h4>Monchef</h4><p>Bowls frescos, servidos con estilo.</p></div><div class="r" id="sampleR"></div></div>
+<section class="slide t-crema paper" id="color" data-t="Colores" data-chap="B">
+  <div class="sl">
+    <div class="head fx"><div><p class="kick"><b>/07</b> Plato fuerte · salsas</p><h2 class="tt">Colores</h2></div>
+      <p class="lead">Tres primarios y dos secundarios sistematizan todas las comunicaciones. <span class="h-fine">Haz clic en</span><span class="h-touch">Toca</span> un formato para copiar su valor.</p></div>
+    <div class="swatches fx" id="swatches" style="--i:2"></div>
   </div>
 </section>
 
-<!-- ============ TIPOGRAFÍA ============ -->
-<section class="band tipo" id="tipografia" data-name="Tipografía">
-  <div class="wrap">
-    <p class="kick"><b>/09</b> Ingredientes · las letras</p>
-    <h2 class="tt">Tipografía</h2>
-    <p class="lead"><strong>Mosean</strong> es la tipografía que inspira la marca: moderna y de gran legibilidad, para títulos. <strong>Montserrat</strong> acompaña la imagen corporativa en párrafos por su claridad, estilo sencillo y buena legibilidad.</p>
-    <div class="ty-grid">
-      <article class="ty-card">
-        <header><b>Tipo título</b><span class="note" style="margin:0">Solo mayúsculas</span></header>
-        <p class="ty-name">Mosean</p>
-        <div class="gl-big"><div class="g" id="glBig">M</div><p id="glInfo">Elige un carácter para verlo en grande.</p></div>
-        <div class="glyphs" id="glyphs"></div>
+<section class="slide t-hoja paper" id="combinaciones" data-t="Combinaciones legibles" data-chap="B">
+  <div class="sl">
+    <div class="head fx"><div><p class="kick"><b>/08</b> Plato fuerte · maridaje</p><h2 class="tt">Combinaciones</h2></div>
+      <p class="lead">Contraste de cada color de texto sobre cada fondo (WCAG 2.2). Lo atenuado no llega a 3:1 y no se recomienda para texto. Elige una celda para probarla.</p></div>
+    <div class="mx-wrap fx" style="--i:2">
+      <div class="mx-box"><table class="mx" id="mx"></table></div>
+      <div class="sample" id="sample"><div><h4>Monchef</h4><p>Bowls frescos, servidos con estilo.</p></div><div class="r" id="sampleR"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide t-gris paper" id="tipo-titulo" data-t="Tipografía · Mosean" data-chap="B">
+  <div class="sl">
+    <div class="head fx"><div><p class="kick"><b>/09</b> Plato fuerte · tipo título</p><h2 class="tt">Mosean</h2></div>
+      <p class="lead">La tipografía que inspira la marca: moderna y de gran legibilidad. Para titulares y piezas publicitarias, siempre en mayúsculas.</p></div>
+    <div class="ty-grid fx" style="--i:2">
+      <div class="ty-card gl-card"><div class="g" id="glBig">M</div><p id="glInfo">Elige un carácter para verlo en grande.</p></div>
+      <div class="ty-card">
+        <div class="glyphs" id="glyphs" role="group" aria-label="Caracteres de Mosean"></div>
         <textarea class="tester mo" id="tMo" rows="2" aria-label="Escribe para probar Mosean">BOWL DEL DÍA</textarea>
-        <div class="row2"><label>Tamaño <input class="range" type="range" id="tMoS" min="24" max="120" value="56"></label><div class="chips" id="tMoC"></div></div>
-      </article>
-      <article class="ty-card">
-        <header><b>Tipo párrafo</b><span class="note" style="margin:0">18 estilos · variable 100–900</span></header>
-        <p class="ty-name m" id="mName">Montserrat</p>
-        <div class="weights" id="weights"></div>
-        <textarea class="tester mt" id="tMt" rows="3" aria-label="Escribe para probar Montserrat" style="--ts:28px">Ingredientes frescos, recetas con carácter y una experiencia que se recuerda.</textarea>
-        <div class="row2">
-          <label>Peso <input class="range" type="range" id="tMtW" min="100" max="900" step="1" value="600"><output id="tMtWo">600</output></label>
-          <label class="tog" style="flex:none;min-width:0"><input type="checkbox" id="tMtI"> Itálica</label>
-        </div>
-      </article>
-    </div>
-    <div class="hier">
-      <div><p class="h1">Bowl teriyaki</p><p class="h2">Salmón glaseado, arroz de jazmín y vegetales al wok</p><p>Así se combinan: título en Mosean, subtítulo en Montserrat Bold y cuerpo en Montserrat Regular.</p></div>
-      <dl><div><dt>Título · Mosean</dt><dd>Mayúsculas, interlineado 0,95, titulares y piezas publicitarias.</dd></div>
-        <div><dt>Subtítulo · Montserrat Bold</dt><dd>700, interlineado 1,2, encabezados de bloque.</dd></div>
-        <div><dt>Cuerpo · Montserrat Regular</dt><dd>400, interlineado 1,5–1,6, textos y menús.</dd></div></dl>
-      <p class="mark-note">Contenido de ejemplo. La jerarquía es una recomendación de uso de este manual.</p>
+        <div class="row2"><label class="rng">Tamaño <input class="range" type="range" id="tMoS" min="24" max="96" value="48"><output id="tMoSo">48 px</output></label><div class="chips" id="tMoC" role="group" aria-label="Color del texto de prueba"></div></div>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- ============ USOS INCORRECTOS ============ -->
-<section class="band usos" id="usos-incorrectos" data-name="Usos no correctos">
-  <div class="wrap">
-    <p class="kick"><b>/11</b> Lo que no se sirve</p>
-    <h2 class="tt">Usos no correctos</h2>
-    <p class="lead">El mal uso desvirtúa y perjudica la notoriedad de la marca. Cada tarjeta muestra el error; corrígelo para ver la versión buena.</p>
-    <div class="us-grid" id="usGrid"></div>
-    <div class="quiz" id="quiz">
-      <div><h3>¿Se sirve o no se sirve?</h3><p>Seis platos. Decide si cada marca está bien aplicada.</p>
-        <div class="qz-ctl"><button class="btn fill" id="qzYes" type="button">Se sirve</button><button class="btn" id="qzNo" type="button">No se sirve</button><span class="qz-score" id="qzScore" aria-live="polite">1 / 6</span></div></div>
-      <div class="qz-stage" id="qzStage"></div>
+<section class="slide t-crema paper" id="tipo-parrafo" data-t="Tipografía · Montserrat" data-chap="B">
+  <div class="sl">
+    <div class="head fx"><div><p class="kick"><b>/10</b> Plato fuerte · tipo párrafo</p><h2 class="tt">Montserrat</h2></div>
+      <p class="lead">Acompaña la imagen corporativa por su claridad, estilo sencillo y buena legibilidad. Familia variable de 100 a 900, con itálicas.</p></div>
+    <div class="ty-grid fx" style="--i:2">
+      <div class="ty-card">
+        <p class="ty-name m" id="mName">Aa Bb Cc 123</p>
+        <div class="weights" id="weights" role="group" aria-label="Pesos de Montserrat"></div>
+        <textarea class="tester mt" id="tMt" rows="3" aria-label="Escribe para probar Montserrat">Ingredientes frescos, recetas con carácter y una experiencia que se recuerda.</textarea>
+        <div class="row2"><label class="rng">Peso <input class="range" type="range" id="tMtW" min="100" max="900" step="1" value="600"><output id="tMtWo">600</output></label>
+          <label class="tog"><input type="checkbox" id="tMtI" role="switch"><span>Itálica</span></label></div>
+      </div>
+      <div class="hier">
+        <p class="h1">Bowl teriyaki</p><p class="h2">Salmón glaseado, arroz de jazmín y vegetales al wok</p>
+        <p>Título en Mosean, subtítulo en Montserrat Bold y cuerpo en Montserrat Regular.</p>
+        <dl><div><dt>Título</dt><dd>Mosean · mayúsculas · interlineado 0,95</dd></div><div><dt>Subtítulo</dt><dd>Montserrat Bold 700 · interlineado 1,2</dd></div><div><dt>Cuerpo</dt><dd>Montserrat Regular 400 · interlineado 1,5</dd></div></dl>
+        <small>Contenido de ejemplo. Jerarquía recomendada por este manual.</small>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- ============ PATRÓN ============ -->
-<section class="band patron" id="patron" data-name="Patrón">
-  <svg class="pat" id="patSvg" aria-hidden="true"></svg>
-  <div class="pat-ui">
-    <p class="kick" style="margin:0"><b>/12</b> Postre · el patrón</p>
-    <h2 class="tt">Patrón</h2>
-    <p class="lead">Bowls servidos y vacíos alternados en retícula: la textura de la marca para empaques, fondos y redes. Ajusta y descarga el módulo.</p>
-    <div><h4 style="margin:0 0 8px;font-size:13px;color:var(--vino)">Combinación</h4><div class="chips" id="patSch"></div></div>
-    <div class="row2"><label>Escala <input class="range" type="range" id="patS" min="20" max="90" value="42"></label><label>Giro <input class="range" type="range" id="patR" min="-30" max="30" value="0"><output id="patRo">0°</output></label></div>
-    <div class="btns"><label class="tog"><input type="checkbox" id="patM" checked> Movimiento</label><button class="btn fill" id="patSvgDl" type="button">Descargar SVG</button><button class="btn" id="patPngDl" type="button">PNG</button></div>
+<section class="slide t-rosa paper" id="usos-incorrectos" data-t="Usos no correctos" data-chap="C">
+  <div class="sl">
+    <div class="head fx"><div><p class="kick"><b>/11</b> Postre · lo que no se sirve</p><h2 class="tt">Usos no correctos</h2></div>
+      <p class="lead">El mal uso desvirtúa y perjudica la notoriedad de la marca. Cada tarjeta muestra el error: corrígelo para ver la versión buena.</p></div>
+    <div class="us-grid fx" id="usGrid" style="--i:2"></div>
   </div>
 </section>
 
-<!-- ============ APLICACIONES ============ -->
-<section class="band apps" id="aplicaciones" data-name="Aplicaciones">
-  <div class="wrap">
-    <p class="kick" style="color:var(--vino)"><b>/13</b> Para llevar · en la calle</p>
-    <h2 class="tt">Aplicaciones</h2>
-    <p class="lead">La marca en empaques, uniforme y redes. Cambia la combinación y mira cómo se adapta todo el sistema.</p>
-    <div class="chips" id="appTh"></div>
-    <div class="app-grid" id="appGrid"></div>
-    <p class="note" style="color:var(--vino)">Aplicaciones de referencia creadas para este manual; textos de ejemplo.</p>
+<section class="slide t-vino dk rice" id="quiz" data-t="¿Se sirve o no se sirve?" data-chap="C">
+  <div class="sl split quiz">
+    <div class="fx"><p class="kick"><b>/11</b> Postre · ponte a prueba</p><h2 class="tt">¿Se sirve?</h2>
+      <p class="lead">Seis platos. Decide si cada marca está bien aplicada.</p>
+      <div class="qz-ctl"><button class="btn fill" id="qzYes" type="button">Se sirve</button><button class="btn" id="qzNo" type="button">No se sirve</button></div>
+      <p class="qz-score" id="qzScore" aria-live="polite">1 / 6</p></div>
+    <div class="qz-stage fx" id="qzStage" style="--i:2"></div>
   </div>
 </section>
 
-<!-- ============ INTROS ============ -->
-<section class="band intros" id="intros" data-name="Intros animadas">
-  <div class="wrap">
-    <p class="kick"><b>/14</b> En movimiento</p>
-    <h2 class="tt">Intros animadas</h2>
-    <p class="lead">Tres entradas de cinco segundos para video, reels y presentaciones. Reprodúcelas, recórrelas cuadro a cuadro y descárgalas en MP4 horizontal o vertical.</p>
-    <div class="in-grid">
-      <div>
+<section class="slide t-cacao dk" id="patron" data-t="Patrón" data-chap="C">
+  <div class="sl split pat">
+    <div class="pat-ui fx">
+      <p class="kick"><b>/12</b> Postre · el patrón</p>
+      <h2 class="tt">Patrón</h2>
+      <p class="lead">Bowls servidos y vacíos alternados en retícula: la textura de la marca para empaques, fondos y redes.</p>
+      <div><h4>Combinación</h4><div class="chips" id="patSch" role="group" aria-label="Combinación del patrón"></div></div>
+      <label class="rng">Escala <input class="range" type="range" id="patS" min="20" max="90" value="42"><output id="patSo">42 %</output></label>
+      <label class="rng">Giro <input class="range" type="range" id="patR" min="-30" max="30" value="0"><output id="patRo">0°</output></label>
+      <label class="tog"><input type="checkbox" id="patM" role="switch" checked><span>Movimiento</span></label>
+      <div class="btns"><button class="btn fill" id="patSvgDl" type="button">Descargar SVG</button><button class="btn" id="patPngDl" type="button">Descargar PNG</button></div>
+    </div>
+    <div class="pat-stage fx" style="--i:2"><svg class="pat" id="patSvg" aria-label="Vista del patrón" role="img"></svg></div>
+  </div>
+</section>
+
+<section class="slide t-verde rice" id="aplicaciones" data-t="Aplicaciones · empaque" data-chap="D">
+  <div class="sl">
+    <div class="head fx"><div><p class="kick"><b>/13</b> Para llevar · empaque</p><h2 class="tt">Aplicaciones</h2></div>
+      <div><p class="lead">La marca en empaques y papelería. Cambia la combinación y mira cómo se adapta el sistema.</p><div class="chips apth" role="group" aria-label="Combinación de aplicaciones"></div></div></div>
+    <div class="app-grid g1 fx" id="appGrid1" style="--i:2"></div>
+  </div>
+</section>
+
+<section class="slide t-verde rice" id="aplicaciones-2" data-t="Aplicaciones · redes y uniforme" data-chap="D">
+  <div class="sl">
+    <div class="head fx"><div><p class="kick"><b>/13</b> Para llevar · redes y uniforme</p><h2 class="tt">En la calle</h2></div>
+      <div><p class="lead">Post, historia y delantal con la misma combinación. Textos de ejemplo.</p><div class="chips apth" role="group" aria-label="Combinación de aplicaciones"></div></div></div>
+    <div class="app-grid g2 fx" id="appGrid2" style="--i:2"></div>
+  </div>
+</section>
+
+<section class="slide t-cacao dk" id="intros" data-t="Intros animadas" data-chap="D">
+  <div class="sl">
+    <div class="head fx"><div><p class="kick"><b>/14</b> Para llevar · en movimiento</p><h2 class="tt">Intros animadas</h2></div>
+      <p class="lead">Tres entradas de cinco segundos para video, reels y presentaciones. Recórrelas cuadro a cuadro y descárgalas en MP4.</p></div>
+    <div class="in-grid fx" style="--i:2">
+      <div class="pl-col">
         <div class="player" id="player"><canvas id="pc"></canvas></div>
         <div class="pctl"><button class="pp" id="pp" type="button" aria-label="Pausar"></button><input type="range" id="scrub" min="0" max="5000" value="0" aria-label="Línea de tiempo"><output id="ptime">0,0 s</output></div>
       </div>
       <div class="in-opts">
-        <div class="in-list" id="inList"></div>
-        <div><h4>Fondo</h4><div class="seg" id="inBg"><button type="button" class="on" data-v="verde">Verde</button><button type="button" data-v="rojo">Rojo</button></div></div>
-        <div><h4>Formato</h4><div class="seg" id="inFmt"><button type="button" class="on" data-v="16x9">16:9</button><button type="button" data-v="9x16">9:16</button></div></div>
+        <div class="in-list" id="inList" role="group" aria-label="Intros"></div>
+        <div class="in-row"><div><h4>Fondo</h4><div class="seg" id="inBg"><button type="button" class="on" data-v="verde">Verde</button><button type="button" data-v="rojo">Rojo</button></div></div>
+          <div><h4>Formato</h4><div class="seg" id="inFmt"><button type="button" class="on" data-v="16x9">16:9</button><button type="button" data-v="9x16">9:16</button></div></div></div>
         <button class="btn fill" id="inDl" type="button">Descargar MP4</button>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ============ DESCARGAS ============ -->
-<section class="band desc" id="descargas" data-name="Descargas">
-  <div class="wrap">
-    <p class="kick"><b>/15</b> La cuenta · descargas</p>
-    <h2 class="tt">Descargas</h2>
-    <p class="lead">Todos los archivos listos para producción. Elige el color con los puntos y el formato con los botones.</p>
-    <div class="kit"><div><h3>Kit completo</h3><p id="kitInfo">Logos, íconos, patrón, paleta, tipografías e intros en un solo ZIP.</p></div><button class="btn" type="button" id="kitBtn">Descargar ZIP</button></div>
-    <div class="dl-f chips" id="dlF"></div>
-    <div class="dl-t" id="dlT"></div>
-    <div class="fmt-help">
-      <span><b>SVG</b>Vectorial. Web, Figma, Illustrator.</span>
-      <span><b>PDF</b>Vectorial. Imprenta y documentos.</span>
-      <span><b>PNG</b>Fondo transparente, 2400 px.</span>
-      <span><b>JPG</b>Con fondo de la paleta, 2400 px.</span>
-    </div>
+<section class="slide t-crema paper" id="descargas" data-t="Descargas" data-chap="D">
+  <div class="sl">
+    <div class="head fx"><div><p class="kick"><b>/15</b> La cuenta · descargas</p><h2 class="tt">Descargas</h2></div>
+      <div class="kit"><div><h3>Kit completo</h3><p id="kitInfo">Logos, íconos, patrón, paleta, tipografías e intros.</p></div><button class="btn" type="button" id="kitBtn">Descargar ZIP</button></div></div>
+    <div class="dl-f chips fx" id="dlF" role="group" aria-label="Filtrar descargas" style="--i:2"></div>
+    <div class="dl-t fx" id="dlT" style="--i:3" data-scroll></div>
+    <div class="fmt-help fx" style="--i:4"><span><b>SVG</b> vectorial · web y Figma</span><span><b>PDF</b> vectorial · imprenta</span><span><b>PNG</b> transparente · 2400 px</span><span><b>JPG</b> con fondo · 2400 px</span></div>
   </div>
 </section>
 
-<!-- ============ CIERRE ============ -->
-<footer class="band fin" id="creditos" data-name="Créditos">
-  <div class="wrap">
-    <div class="lgf" data-logo="principal"></div>
-    <p class="by">BRAND DESIGNED BY</p>
-    <div class="cred">
+<section class="slide t-verde rice fin" id="creditos" data-t="Créditos" data-chap="Z">
+  <div class="sl fin-in">
+    <div class="lgf fx" data-logo-k="principal" data-logo-s="color"></div>
+    <p class="by fx" style="--i:1">BRAND DESIGNED BY</p>
+    <div class="cred fx" style="--i:2">
       <div class="tg" id="tgLogo" role="img" aria-label="ThomGraphics"></div>
       <div class="who"><b>ThomGraphics</b><span>Marca y manual interactivo diseñados por Thomas Felipe Hernández</span><small>Profesional en Artes Visuales · Maestrante en Diseño de Experiencia de Usuario · Villavicencio, Colombia</small></div>
       <a class="site" href="https://thomgraphics.com" target="_blank" rel="noopener">thomgraphics.com <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9L9 3M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>
     </div>
-    <p class="legal">Monchef · Manual de marca V 1.0 · 2026. Mosean es una fuente de Perfectype con licencia propia; Montserrat se distribuye bajo SIL Open Font License.</p>
+    <p class="legal fx" style="--i:3">Monchef · Manual de marca V 1.0 · 2026. Mosean es una fuente de Perfectype con licencia propia; Montserrat se distribuye bajo SIL Open Font License.</p>
   </div>
-</footer>
+</section>
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"><i></i><span></span></div>

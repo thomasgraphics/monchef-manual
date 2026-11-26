@@ -16,7 +16,7 @@ function logo(key, sc = 'color', attr = '') {
     `<path class="pt ${p.r}" data-i="${i}" d="${p.d}" fill="${s[p.r]}"${p.eo ? ' fill-rule="evenodd"' : ''}/>`).join('')}</svg>`;
 }
 const bbox = (key, r) => { const ps = D.logos[key].parts.filter((p) => p.r === r); return [Math.min(...ps.map((p) => p.b[0])), Math.min(...ps.map((p) => p.b[1])), Math.max(...ps.map((p) => p.b[2])), Math.max(...ps.map((p) => p.b[3]))]; };
-$$('[data-logo]').forEach((el) => (el.innerHTML = logo(el.dataset.logo)));
+$$('[data-logo-k]').forEach((el) => (el.innerHTML = logo(el.dataset.logoK, el.dataset.logoS || 'color')));
 $('#tgLogo').innerHTML = `<svg viewBox="0 0 ${D.tg.w} ${D.tg.h}" aria-hidden="true">${D.tg.parts.map((p) => `<path d="${p.d}" fill="${C.vino}"/>`).join('')}</svg>`;
 
 /* ---------- contraste ---------- */
@@ -51,38 +51,105 @@ async function copy(text, label) {
   try { await navigator.clipboard.writeText(text); toast(label + ' copiado: ' + text); } catch (e) { toast(label + ': ' + text); }
 }
 
-/* ---------- títulos "salteados" ---------- */
+/* ---------- títulos: las letras suben desde una máscara (sin solaparse) ---------- */
 $$('.tt').forEach((h) => {
   const txt = h.textContent.trim(); h.setAttribute('aria-label', txt); let i = 0;
-  h.innerHTML = txt.split(' ').map((w) => `<span class="w" aria-hidden="true">${[...w].map((ch) => `<span class="ch" style="--i:${i++};--dx:${Math.round((Math.random() - 0.5) * 120)};--r:${Math.round((Math.random() - 0.5) * 360)}">${esc(ch)}</span>`).join('')}</span>`).join(' ');
-  if (!RM) h.classList.add('pre');
+  h.innerHTML = txt.split(' ').map((w) => `<span class="w" aria-hidden="true">${[...w].map((ch) => `<span class="ch" style="--i:${i++}">${esc(ch)}</span>`).join('')}</span>`).join(' ');
 });
-const ttIO = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.remove('pre'); e.target.classList.add('toss'); ttIO.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
-if (!RM) $$('.tt').forEach((h) => ttIO.observe(h));
 
-/* ---------- barra, carta, progreso ---------- */
-const top = $('#top'), where = $('#where'), pfill = $('.pbowl .fill'), hero = $('#inicio');
-function onScroll() {
-  const y = scrollY, H = document.documentElement.scrollHeight - innerHeight;
-  top.classList.toggle('on', y > hero.offsetHeight * 0.55);
-  pfill.setAttribute('y', (20 - 17 * Math.min(1, y / Math.max(1, H))).toFixed(2));
+/* ════════ DECK: una lámina por giro de perilla ════════ */
+const slides = $$('.slide'), N = slides.length, html = document.documentElement, body = document.body;
+const CH = { A: ['Capítulo 1', 'Entradas', C.verde, C.vino], B: ['Capítulo 2', 'Platos fuertes', C.rojo, '#fff'], C: ['Capítulo 3', 'Postres', C.vino, C.crema], D: ['Capítulo 4', 'Para llevar', C.arroz, C.vino], Z: ['Fin', 'Buen provecho', C.verde, C.vino] };
+const grp = (s) => s.dataset.chap || '0';
+const MOB = () => innerWidth <= 760;
+let cur = 0;
+const pfill = $('.pbowl .fill');
+function setCur(i) {
+  if (i === cur && body.dataset.ready) return; cur = i; body.dataset.ready = 1; const s = slides[i], g = grp(s);
+  $('#count').innerHTML = `<b>${String(i + 1).padStart(2, '0')}</b> / ${N}`;
+  $('#where').textContent = (CH[g] && g !== 'Z' ? CH[g][1] + ' · ' : '') + s.dataset.t;
+  body.classList.toggle('dk', s.classList.contains('dk')); body.classList.toggle('first', i === 0); body.classList.toggle('last', i === N - 1);
+  $$('#ticks button').forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-current', k === i ? 'step' : 'false'); });
+  pfill.setAttribute('y', (20 - 17 * (i / (N - 1))).toFixed(2));
+  if (location.hash.slice(1) !== s.id) { try { history.replaceState(null, '', '#' + s.id); } catch (e) {} }
 }
-addEventListener('scroll', onScroll, { passive: true }); onScroll();
-const secIO = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) where.textContent = e.target.dataset.name; }), { rootMargin: '-45% 0px -50% 0px' });
-$$('[data-name]').forEach((s) => secIO.observe(s));
-const CARTA = [
-  ['Entradas', [['imagotipo', 'Imagotipo', '03'], ['marca', 'Marca principal y secundaria', '04']]],
-  ['Platos fuertes', [['iconos', 'Íconos y símbolos', '06'], ['color', 'Colores', '07'], ['tipografia', 'Tipografía', '09']]],
-  ['Postres', [['usos-incorrectos', 'Usos no correctos', '11'], ['patron', 'Patrón', '12']]],
-  ['Para llevar', [['aplicaciones', 'Aplicaciones', '13'], ['intros', 'Intros animadas', '14'], ['descargas', 'Descargas', '15']]],
-];
-$('#cartaList').innerHTML = CARTA.map(([g, it]) => `<h3>${g}</h3>` + it.map(([id, n, p]) => `<a href="#${id}"><span>${n}</span><span class="dots"></span><span class="pg">${p}</span></a>`).join('')).join('');
+const vio = new IntersectionObserver((es) => es.forEach((e) => {
+  if (e.isIntersecting && (e.intersectionRatio >= 0.35 || e.intersectionRect.height > innerHeight * 0.45)) e.target.classList.add('in');
+  else if (!e.isIntersecting) e.target.classList.remove('in');
+}), { threshold: [0, 0.2, 0.35, 0.6] });
+const cio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && (e.intersectionRatio >= 0.5 || e.intersectionRect.height > innerHeight * 0.5)) setCur(slides.indexOf(e.target)); }), { threshold: [0, 0.25, 0.5, 0.75] });
+slides.forEach((s) => { vio.observe(s); cio.observe(s); });
+let anim = false, lockUntil = 0;
+const ez = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+function scrollToY(y, dur) {
+  anim = true; const s0 = scrollY, d = y - s0, t0 = performance.now();
+  const done = () => { anim = false; lockUntil = performance.now() + 180; };
+  if (Math.abs(d) < 2 || dur === 0) { scrollTo(0, y); done(); return; }
+  (function f(now) { const p = Math.min(1, (now - t0) / dur); scrollTo(0, s0 + d * ez(p)); if (p < 1) requestAnimationFrame(f); else done(); })(t0);
+}
+function idx() { const y = scrollY + innerHeight * 0.45; let k = 0; slides.forEach((s, i) => { if (s.offsetTop <= y) k = i; }); return k; }
+function go(i) {
+  i = Math.max(0, Math.min(N - 1, i)); const t = slides[i], from = slides[idx()];
+  if (RM || from === t || grp(from) === grp(t) || !CH[grp(t)]) { scrollToY(t.offsetTop, RM ? 0 : Math.min(1000, 720 + Math.abs(i - idx()) * 30)); return; }
+  const c = CH[grp(t)], tx = $('#tx'); tx.style.setProperty('--txc', c[2]); tx.style.setProperty('--txf', c[3]); $('#txc').textContent = c[0]; $('#txt').textContent = c[1];
+  tx.classList.remove('go'); void tx.offsetWidth; tx.classList.add('go'); anim = true;
+  setTimeout(() => { t.classList.remove('in'); scrollTo(0, t.offsetTop); }, 600);
+  setTimeout(() => { anim = false; lockUntil = performance.now() + 220; }, 1250); setTimeout(() => tx.classList.remove('go'), 1350);
+}
+const byId = (id) => slides.findIndex((s) => s.id === id);
+document.addEventListener('click', (e) => { const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); if (carta.classList.contains('open')) setCarta(false); go(byId(g.dataset.go)); } });
+$('#prev').addEventListener('click', () => go(idx() - 1)); $('#next').addEventListener('click', () => go(idx() + 1));
+const canScroll = (el, dir) => { const sc = el && el.closest('[data-scroll]'); if (!sc || getComputedStyle(sc).overflowY === 'visible') return false; return dir > 0 ? sc.scrollTop + sc.clientHeight < sc.scrollHeight - 2 : sc.scrollTop > 0; };
+let lastWheel = 0, lastD = 0, armed = true;
+addEventListener('wheel', (e) => {
+  if (e.ctrlKey || carta.classList.contains('open')) return;
+  const now = performance.now(), gap = now - lastWheel, dy = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? innerHeight : 1), pd = lastD; lastWheel = now; lastD = dy;
+  const Aa = Math.abs(dy), P = Math.abs(pd); if (Math.abs(e.deltaX) > Aa) return;
+  if (canScroll(e.target, Math.sign(dy))) return;
+  if (!anim && now > lockUntil && gap > 200 && (gap > 550 || Math.sign(dy) !== Math.sign(pd) || Aa >= Math.max(40, P * 1.6))) armed = true;
+  e.preventDefault(); if (Aa < 1) return;
+  const dir = dy > 0 ? 1 : -1, i = idx(), r = slides[i].getBoundingClientRect();
+  if (anim || now < lockUntil || !armed) return; armed = false;
+  if (dir > 0 && r.bottom > innerHeight + 24) { scrollToY(scrollY + Math.min(r.bottom - innerHeight, innerHeight * 0.85), 620); return; }
+  if (dir < 0 && r.top < -24) { scrollToY(Math.max(slides[i].offsetTop, scrollY - innerHeight * 0.85), 620); return; }
+  go(i + dir);
+}, { passive: false });
+{
+  let sy = 0, sx = 0, mode = null; const skip = (t) => t.closest('input,textarea,[data-noswipe],.carta,.chips,.sw,.mx-box');
+  addEventListener('touchstart', (e) => { if (e.touches.length !== 1 || skip(e.target)) { mode = 'skip'; return; } sy = e.touches[0].clientY; sx = e.touches[0].clientX; mode = null; }, { passive: true });
+  addEventListener('touchmove', (e) => {
+    if (mode === 'skip' || mode === 'native') return; if (anim) { e.preventDefault(); return; }
+    const dy = sy - e.touches[0].clientY, dx = sx - e.touches[0].clientX;
+    if (mode === null) {
+      if (Math.abs(dy) < 8 && Math.abs(dx) < 8) return; if (Math.abs(dx) > Math.abs(dy)) { mode = 'native'; return; }
+      const dir = dy > 0 ? 1 : -1, i = idx(), r = slides[i].getBoundingClientRect();
+      if ((dir > 0 && r.bottom > innerHeight + 24) || (dir < 0 && r.top < -24) || canScroll(e.target, dir)) { mode = 'native'; return; }
+      mode = 'page';
+    }
+    if (mode === 'page') e.preventDefault();
+  }, { passive: false });
+  addEventListener('touchend', (e) => { if (mode === 'page') { const dy = sy - e.changedTouches[0].clientY; go(Math.abs(dy) > 40 ? idx() + (dy > 0 ? 1 : -1) : idx()); } mode = null; }, { passive: true });
+}
+addEventListener('keydown', (e) => {
+  if (e.target.closest('input,textarea,[contenteditable]') || carta.classList.contains('open')) return;
+  const k = e.key; if (['ArrowDown', 'PageDown', ' '].includes(k)) { e.preventDefault(); go(idx() + 1); } else if (['ArrowUp', 'PageUp'].includes(k)) { e.preventDefault(); go(idx() - 1); } else if (k === 'Home') { e.preventDefault(); go(0); } else if (k === 'End') { e.preventDefault(); go(N - 1); }
+});
+let rT; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { if (!anim && !MOB()) scrollTo(0, slides[idx()].offsetTop); }, 150); });
+$('#ticks').innerHTML = slides.map((s, i) => `<button type="button" data-i="${i}" class="${i && grp(s) !== grp(slides[i - 1]) ? 'cap' : ''}" aria-label="${esc(s.dataset.t)}"><i></i><span>${String(i + 1).padStart(2, '0')} · ${esc(s.dataset.t)}</span></button>`).join('');
+$('#ticks').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); });
+if (location.hash && byId(location.hash.slice(1)) > 0) requestAnimationFrame(() => scrollTo(0, slides[byId(location.hash.slice(1))].offsetTop));
+setCur(0);
+
+/* ---------- la carta (overlay e índice) ---------- */
+const MENU = [['Entradas', ['imagotipo', 'marca']], ['Platos fuertes', ['iconos', 'color', 'combinaciones', 'tipo-titulo', 'tipo-parrafo']], ['Postres', ['usos-incorrectos', 'quiz', 'patron']], ['Para llevar', ['aplicaciones', 'aplicaciones-2', 'intros', 'descargas']]];
+const menuHTML = MENU.map(([g, ids]) => `<h3>${g}</h3>` + ids.map((id) => { const i = byId(id); return `<a href="#${id}" data-go="${id}"><span>${esc(slides[i].dataset.t)}</span><span class="dots"></span><span class="pg">${String(i + 1).padStart(2, '0')}</span></a>`; }).join('')).join('');
+$('#cartaList').innerHTML = menuHTML; $('#menuSlide').innerHTML = menuHTML;
 const carta = $('#carta'), cBtn = $('#cartaBtn');
-const setCarta = (o) => { carta.classList.toggle('open', o); cBtn.setAttribute('aria-expanded', o); document.body.style.overflow = o ? 'hidden' : ''; if (o) setTimeout(() => $('.x', carta).focus(), 300); else cBtn.focus({ preventScroll: true }); };
+function setCarta(o) { carta.classList.toggle('open', o); cBtn.setAttribute('aria-expanded', o); if (o) setTimeout(() => $('.x', carta).focus(), 300); else cBtn.focus({ preventScroll: true }); }
 cBtn.addEventListener('click', () => setCarta(true));
 $('.x', carta).addEventListener('click', () => setCarta(false));
-carta.addEventListener('click', (e) => { if (e.target.closest('a[href^="#"]')) setCarta(false); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && carta.classList.contains('open')) setCarta(false); });
+const hero = $('#inicio');
 
 /* ---------- helper: canvas DPR ---------- */
 function fitCanvas(cv, w, h) { const d = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(w * d); cv.height = Math.round(h * d); return d; }
@@ -163,43 +230,42 @@ let heroReady = () => {};
   heroReady = () => { if (RM) return; setTimeout(() => { const b = bowlPos(); spawn(b.x, b.y, 46, 1.1, 1); wave(); }, 250); };
 })();
 
-/* ---------- imagotipo: despiece por scroll ---------- */
+/* ---------- imagotipo: despiece con botones (y automático al entrar) ---------- */
 (function explode() {
   const fig = $('#exFig'), L = D.logos.principal, lb = bbox('principal', 'l'), gb = bbox('principal', 'g'), bb = bbox('principal', 'b');
-  const VB = [-30, -150, 740, 590], OFF = { l: -120, g: -52, b: 78 };
-  fig.style.aspectRatio = VB[2] + '/' + VB[3];
+  const VB = [-20, -150, 720, 590], OFF = { l: -120, g: -52, b: 78 };
   const grp = (r) => L.parts.filter((p) => p.r === r).map((p) => `<path d="${p.d}" fill="${SC.color[r]}"${p.eo ? ' fill-rule="evenodd"' : ''}/>`).join('');
-  const guide = (y, id) => `<line id="${id}" x1="-30" x2="710" y1="${y}" y2="${y}" stroke="${C.vino}" stroke-width="1.2" stroke-dasharray="5 7" opacity="0"/>`;
+  const guide = (y, id) => `<line id="${id}" x1="-20" x2="700" y1="${y}" y2="${y}" stroke="${C.vino}" stroke-width="1.2" stroke-dasharray="5 7" opacity="0"/>`;
   fig.innerHTML = `<svg viewBox="${VB.join(' ')}" aria-label="Despiece del imagotipo: tipografía, granos y bowl" role="img">
     ${guide(lb[3], 'gl')}${guide(gb[3], 'gg')}${guide(bb[1], 'gb')}
     <ellipse id="gr" cx="${(bb[0] + bb[2]) / 2}" cy="${bb[1] + 6}" rx="${(bb[2] - bb[0]) / 2}" ry="18" fill="none" stroke="${C.rojo}" stroke-width="1.5" stroke-dasharray="4 6" opacity="0"/>
     <g id="xb">${grp('b')}</g><g id="xg">${grp('g')}</g><g id="xl">${grp('l')}</g></svg>
     <span class="lab" data-k="l" style="color:${C.rojo}"><i style="background:${C.rojo}"></i><span>Tipografía dinámica<small>Letras con movimiento propio</small></span></span>
-    <span class="lab" data-k="g" style="color:#9b6d35"><i style="background:${C.arroz}"></i><span>Granos de arroz<small>El detalle que sirve el plato</small></span></span>
+    <span class="lab" data-k="g" style="color:#8a5c27"><i style="background:${C.arroz}"></i><span>Granos de arroz<small>El detalle que sirve el plato</small></span></span>
     <span class="lab" data-k="b" style="color:${C.vino}"><i style="background:${C.vino}"></i><span>El bowl<small>Símbolo de la experiencia</small></span></span>`;
-  const xs = { l: $('#xl', fig), g: $('#xg', fig), b: $('#xb', fig) }, labs = $$('.lab', fig), steps = $$('#exSteps span');
-  const pos = { l: [lb[0] + 6, lb[1]], g: [gb[2] + 26, (gb[1] + gb[3]) / 2], b: [bb[2] + 26, (bb[1] + bb[3]) / 2] };
-  const track = $('#exTrack'); let lastP = -1;
-  function upd() {
-    const r = track.getBoundingClientRect(), span = r.height - innerHeight * 0.85;
-    let p = RM ? 0.75 : Math.min(1, Math.max(0, (-r.top + innerHeight * 0.1) / Math.max(1, span)));
-    const e = p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2;
-    if (Math.abs(e - lastP) < 0.001) return; lastP = e;
-    for (const k in xs) xs[k].setAttribute('transform', `translate(0 ${(OFF[k] * e).toFixed(2)})`);
-    ['gl', 'gg', 'gb'].forEach((id, i) => { const el = $('#' + id, fig); el.setAttribute('opacity', (Math.max(0, e - 0.35) * 0.9).toFixed(2)); el.setAttribute('transform', `translate(0 ${(OFF['lgb'[i]] * e).toFixed(2)})`); });
-    $('#gr', fig).setAttribute('opacity', Math.max(0, e - 0.6).toFixed(2)); $('#gr', fig).setAttribute('transform', `translate(0 ${(OFF.b * e).toFixed(2)})`);
-    labs.forEach((lb2) => { const k = lb2.dataset.k, [x, y] = pos[k], yy = y + OFF[k] * e + (k === 'l' ? -26 : 0);
-      lb2.style.left = (((x - VB[0]) / VB[2]) * 100).toFixed(2) + '%'; lb2.style.top = (((yy - VB[1]) / VB[3]) * 100).toFixed(2) + '%'; lb2.style.opacity = Math.min(1, Math.max(0, (e - 0.3) * 3)); });
-    const s = e < 0.2 ? 0 : e < 0.75 ? 1 : 2; steps.forEach((el, i) => el.classList.toggle('on', i === s));
+  const xs = { l: $('#xl', fig), g: $('#xg', fig), b: $('#xb', fig) }, labs = $$('.lab', fig), btns = $$('#exSteps button');
+  const pos = { l: [lb[0] + 4, lb[1] - 28], g: [gb[2] + 24, (gb[1] + gb[3]) / 2], b: [bb[2] + 24, (bb[1] + bb[3]) / 2] };
+  let e = 0, target = 0, raf = 0;
+  function draw() {
+    const k = e < 0.5 ? 4 * e ** 3 : 1 - (-2 * e + 2) ** 3 / 2;
+    for (const r in xs) xs[r].setAttribute('transform', `translate(0 ${(OFF[r] * k).toFixed(2)})`);
+    ['gl', 'gg', 'gb'].forEach((id, i) => { const el = $('#' + id, fig); el.setAttribute('opacity', (Math.max(0, k - 0.35) * 0.9).toFixed(2)); el.setAttribute('transform', `translate(0 ${(OFF['lgb'[i]] * k).toFixed(2)})`); });
+    const gr = $('#gr', fig); gr.setAttribute('opacity', Math.max(0, (k - 0.6) * 1.5).toFixed(2)); gr.setAttribute('transform', `translate(0 ${(OFF.b * k).toFixed(2)})`);
+    labs.forEach((l) => { const r = l.dataset.k, [x, y] = pos[r], yy = y + OFF[r] * k; l.style.left = (((x - VB[0]) / VB[2]) * 100).toFixed(2) + '%'; l.style.top = (((yy - VB[1]) / VB[3]) * 100).toFixed(2) + '%'; l.style.opacity = Math.min(1, Math.max(0, (k - 0.35) * 3)); });
   }
-  addEventListener('scroll', () => requestAnimationFrame(upd), { passive: true }); addEventListener('resize', upd); upd();
+  function tween() { e += (target - e) * 0.085; if (Math.abs(target - e) < 0.002) e = target; draw(); raf = e !== target ? requestAnimationFrame(tween) : 0; }
+  function set(t, btn) { target = t; btns.forEach((b) => b.classList.toggle('on', b === btn)); if (RM) { e = t; draw(); } else if (!raf) raf = requestAnimationFrame(tween); }
+  $('#exSteps').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) set(+b.dataset.e, b); });
+  const sl = $('#imagotipo'); let tA, tB;
+  new IntersectionObserver((es) => { if (es[0].isIntersecting && es[0].intersectionRatio > 0.5) { clearTimeout(tA); clearTimeout(tB); set(0, btns[0]); tA = setTimeout(() => set(0.55, btns[1]), 1300); tB = setTimeout(() => set(1, btns[2]), 2600); } else if (!es[0].isIntersecting) { clearTimeout(tA); clearTimeout(tB); } }, { threshold: [0, 0.5, 0.8] }).observe(sl);
+  draw();
 })();
 
 /* ---------- marca: playground ---------- */
 (function playground() {
   const BG = [['crema', C.crema, 'color'], ['blanco', C.blanco, 'color'], ['verde', C.verde, 'color'], ['rosa', C.rosa, 'color'], ['arroz', C.arroz, 'color'], ['rojo', C.rojo, 'blanco'], ['vino', C.vino, 'blanco'], ['cacao', C.cacao, 'blanco']];
   const BGN = { crema: 'Crema', blanco: 'Blanco', verde: 'Verde hoja', rosa: 'Rosa', arroz: 'Arroz tostado', rojo: 'Rojo Monchef', vino: 'Vino', cacao: 'Cacao' };
-  const st = { v: 'principal', bg: 'crema', col: 'auto', pz: false, w: 360 };
+  const st = { v: 'principal', bg: 'crema', col: 'auto', pz: false, min: false };
   $('#pgBg').innerHTML = BG.map(([k, h]) => `<button type="button" data-k="${k}" style="--c:${h}" class="${k === st.bg ? 'on' : ''}" title="${BGN[k]}"><span>${BGN[k]}</span></button>`).join('');
   $('#pgCol').innerHTML = [['auto', 'Recomendado', 'conic-gradient(#CE294A 0 33%,#4D272D 0 66%,#DAAF7B 0)'], ...Object.keys(SC).map((k) => [k, SCN[k], SWC[k]])].map(([k, n, c]) => `<button type="button" class="chip ${k === 'auto' ? 'on' : ''}" data-k="${k}"><span class="dot" style="--c:${c}"></span>${n}</button>`).join('');
   const stage = $('#pgStage'), lg = $('#pgLogo'), pz = $('#pgPzBox');
@@ -209,7 +275,7 @@ let heroReady = () => {};
     const bg = BG.find((b) => b[0] === st.bg), rec = bg[2], col = st.col === 'auto' ? rec : st.col, sc = SC[col];
     stage.style.background = bg[1];
     $$('svg', lg).forEach((s) => s.remove()); lg.insertAdjacentHTML('afterbegin', logo(st.v, col));
-    const max = stage.clientWidth - 60, w = Math.min(st.w, max); lg.style.width = w + 'px';
+    const max = Math.min(stage.clientWidth * 0.62, (stage.clientHeight - 120) * D.logos[st.v].w / D.logos[st.v].h), w = st.min ? 120 : Math.max(140, max); lg.style.width = w + 'px';
     const g = D.logos[st.v], bb = bbox(st.v, 'b'), X = ((bb[3] - bb[1]) / 2) * (w / g.w);
     pz.style.inset = `${-X}px`; pz.classList.toggle('on', st.pz);
     pz.style.setProperty('--pzc', lum(bg[1]) < 0.3 ? '#fff' : C.cacao);
@@ -218,15 +284,14 @@ let heroReady = () => {};
     cr.innerHTML = `${worst >= 3 ? ok : no}<span>Contraste <b>${fmt(rl)}:1</b>${col === 'color' ? ` · bowl <b>${fmt(rb)}:1</b>` : ''}</span>`;
     const rc = $('#pgRec'); rc.className = 'badge ' + (col === rec ? 'ok' : 'warn');
     rc.innerHTML = `${col === rec ? ok : no}<span>${col === rec ? 'Versión recomendada' : 'Sobre este fondo usa <b>' + SCN[rec] + '</b>'}</span>`;
-    const min = 120; $('#pgSzO').textContent = st.w + ' px';
-    $('#pgWarn').textContent = st.w < min ? `Por debajo de ${min} px la marca pierde lectura: usa un ícono (sección siguiente).` : '';
+    $('#pgPz').checked = st.pz; $('#pgMin').checked = st.min;
   }
   $('#pgVer').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; st.v = b.dataset.v; $$('#pgVer button').forEach((x) => x.classList.toggle('on', x === b)); render(); });
   $('#pgBg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; st.bg = b.dataset.k; $$('#pgBg button').forEach((x) => x.classList.toggle('on', x === b)); render(); });
   $('#pgCol').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; st.col = b.dataset.k; $$('#pgCol button').forEach((x) => x.classList.toggle('on', x === b)); render(); });
   $('#pgPz').addEventListener('change', (e) => { st.pz = e.target.checked; render(); });
-  $('#pgSz').addEventListener('input', (e) => { st.w = +e.target.value; render(); });
-  addEventListener('resize', render); render();
+  $('#pgMin').addEventListener('change', (e) => { st.min = e.target.checked; render(); if (st.min) toast('Tamaño mínimo digital: 120 px de ancho. Más pequeño, usa un ícono.'); });
+  new ResizeObserver(() => render()).observe(stage); render();
 })();
 
 /* ---------- íconos + bowl 3D ---------- */
@@ -364,19 +429,18 @@ function build3D(box, key, combo) {
 /* ---------- color ---------- */
 (function color() {
   const PAL = [['Rojo Monchef', 'Primario', C.rojo, '206, 41, 74', '13, 94, 59, 3', '#fff'], ['Vino', 'Primario', C.vino, '77, 39, 45', '45, 76, 52, 66', C.crema], ['Verde hoja', 'Primario', C.verde, '185, 208, 150', '34, 5, 51, 0', C.cacao], ['Arroz tostado', 'Secundario', C.arroz, '218, 175, 123', '14, 32, 55, 3', C.cacao], ['Cacao', 'Secundario', C.cacao, '28, 6, 10', '68, 83, 58, 90', C.crema]];
-  $('#swatches').innerHTML = PAL.map(([n, g, h, rgb, cmyk, fg]) => `<div class="swc" role="button" tabindex="0" data-hex="${h}" style="--c:${h};--fg:${fg}" aria-label="${n}, copiar ${h}"><span class="nm">${n}</span><span class="grp">${g}</span><code>HEX ${h}</code><code>RGB ${rgb}</code><code>CMYK ${cmyk}</code>
-    <span class="copybar"><button type="button" data-c="${h}" data-l="HEX">HEX</button><button type="button" data-c="rgb(${rgb})" data-l="RGB">RGB</button><button type="button" data-c="${cmyk}" data-l="CMYK">CMYK</button></span><span class="cp">Copiar</span></div>`).join('');
+  $('#swatches').innerHTML = PAL.map(([n, g, h, rgb, cmyk, fg]) => `<div class="swc" data-hex="${h}" style="--c:${h};--fg2:${fg}"><span class="nm">${n}</span><span class="grp">${g}</span><code>HEX ${h}</code><code>RGB ${rgb}</code><code>CMYK ${cmyk}</code>
+    <span class="copybar"><button type="button" data-c="${h}" data-l="HEX">HEX</button><button type="button" data-c="rgb(${rgb})" data-l="RGB">RGB</button><button type="button" data-c="${cmyk}" data-l="CMYK">CMYK</button></span></div>`).join('');
   $('#swatches').addEventListener('click', (e) => { const b = e.target.closest('button[data-c]'); if (b) return copy(b.dataset.c, b.dataset.l); const s = e.target.closest('.swc'); if (s) copy(s.dataset.hex, 'HEX'); });
-  $('#swatches').addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('swc')) { e.preventDefault(); copy(e.target.dataset.hex, 'HEX'); } });
   const BGs = [['Crema', C.crema], ['Blanco', C.blanco], ['Verde', C.verde], ['Arroz', C.arroz], ['Rojo', C.rojo], ['Vino', C.vino], ['Cacao', C.cacao]];
   const FGs = [['Rojo', C.rojo], ['Vino', C.vino], ['Cacao', C.cacao], ['Blanco', C.blanco], ['Crema', C.crema], ['Verde', C.verde], ['Arroz', C.arroz]];
   const mx = $('#mx');
-  mx.innerHTML = `<thead><tr><th>Fondo \\ texto</th>${FGs.map(([n, h]) => `<th><span class="d" style="--c:${h}"></span>${n}</th>`).join('')}</tr></thead><tbody>${BGs.map(([bn, bh]) => `<tr><th style="text-align:left"><span class="d" style="--c:${bh}"></span>${bn}</th>${FGs.map(([fn, fh]) => {
-    if (fh === bh) return '<td><button type="button" disabled style="--bg:transparent;--fg:#999">—</button></td>';
-    const r = ratio(fh, bh); return `<td><button type="button" class="${r < 3 ? 'no' : ''}" data-bg="${bh}" data-fg="${fh}" data-n="${fn} sobre ${bn}" style="--bg:${bh};--fg:${fh}" aria-label="${fn} sobre ${bn}, ${fmt(r)} a 1">${fmt(r)}<small>${r >= 7 ? 'AAA' : r >= 4.5 ? 'AA' : r >= 3 ? 'AA+' : ''}</small></button></td>`;
+  mx.innerHTML = `<thead><tr><th><span class="nmx">Fondo \\ texto</span></th>${FGs.map(([n, h]) => `<th title="${n}"><span class="d" style="--c:${h}"></span><span class="nmx">${n}</span></th>`).join('')}</tr></thead><tbody>${BGs.map(([bn, bh]) => `<tr><th style="text-align:left" title="${bn}"><span class="d" style="--c:${bh}"></span><span class="nmx">${bn}</span></th>${FGs.map(([fn, fh]) => {
+    if (fh === bh) return '<td><button type="button" disabled aria-label="Mismo color">—</button></td>';
+    const r = ratio(fh, bh); return `<td><button type="button" class="${r < 3 ? 'no' : ''}" data-bg="${bh}" data-fg="${fh}" data-n="${fn} sobre ${bn}" style="--b:${bh};--f:${fh}" aria-label="${fn} sobre ${bn}, ${fmt(r)} a 1">${fmt(r)}<small>${r >= 7 ? 'AAA' : r >= 4.5 ? 'AA' : r >= 3 ? 'AA+' : ''}</small></button></td>`;
   }).join('')}</tr>`).join('')}</tbody>`;
   function sample(bg, fg, n) {
-    const s = $('#sample'), r = ratio(fg, bg); s.style.setProperty('--bg', bg); s.style.setProperty('--fg', fg);
+    const s = $('#sample'), r = ratio(fg, bg); s.style.setProperty('--sb', bg); s.style.setProperty('--sf', fg);
     $('#sampleR').innerHTML = `<span>${esc(n)} · ${fmt(r)}:1</span>` + [['Texto normal AA', 4.5], ['Texto grande AA', 3], ['AAA', 7]].map(([l, v]) => `<span class="${r >= v ? '' : 'x'}">${l}</span>`).join('');
     $$('#mx button').forEach((b) => b.classList.toggle('on', b.dataset.bg === bg && b.dataset.fg === fg));
   }
@@ -392,8 +456,8 @@ function build3D(box, key, combo) {
   $('#glyphs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $$('#glyphs button').forEach((x) => x.classList.toggle('on', x === b)); const g = b.textContent; big.textContent = g; big.classList.remove('pop'); void big.offsetWidth; big.classList.add('pop');
     $('#glInfo').textContent = `«${g}» · U+${g.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')} · ${/[A-ZÑ]/.test(g) ? 'Letra' : /\d/.test(g) ? 'Número' : 'Signo'}`; });
   const mo = $('#tMo');
-  $('#tMoS').addEventListener('input', (e) => mo.style.setProperty('--ts', e.target.value + 'px'));
-  mo.style.setProperty('--ts', '56px');
+  $('#tMoS').addEventListener('input', (e) => { mo.style.setProperty('--ts', e.target.value + 'px'); $('#tMoSo').textContent = e.target.value + ' px'; });
+  mo.style.setProperty('--ts', '48px');
   const PAIRS = [['Vino · crema', C.vino, C.crema], ['Rojo · crema', C.rojo, C.crema], ['Crema · vino', C.crema, C.vino], ['Blanco · rojo', C.blanco, C.rojo], ['Cacao · verde', C.cacao, C.verde]];
   $('#tMoC').innerHTML = PAIRS.map(([n, f, b], i) => `<button type="button" class="chip ${i ? '' : 'on'}" data-i="${i}" title="${n} · ${fmt(ratio(f, b))}:1"><span class="dot" style="--c:linear-gradient(135deg,${f} 50%,${b} 50%)"></span>${n.split(' · ')[0]}</button>`).join('');
   $('#tMoC').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const [, f, bg] = PAIRS[+b.dataset.i]; mo.style.setProperty('--tfg', f); mo.style.setProperty('--tbg', bg); $$('#tMoC .chip').forEach((x) => x.classList.toggle('on', x === b)); });
@@ -471,7 +535,7 @@ function tile(m, c) {
   function loop(ts) { if (!vis || !st.m) { lt = 0; return; } const dt = lt ? Math.min(0.05, (ts - lt) / 1000) : 0; lt = ts; off += dt * 60; xf(); requestAnimationFrame(loop); }
   new IntersectionObserver((es) => { vis = es[0].isIntersecting; if (vis) requestAnimationFrame(loop); }).observe(svg.parentElement);
   $('#patSch').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; st.k = b.dataset.k; $$('#patSch .chip').forEach((x) => x.classList.toggle('on', x === b)); build(); });
-  $('#patS').addEventListener('input', (e) => { st.s = +e.target.value; xf(); });
+  $('#patS').addEventListener('input', (e) => { st.s = +e.target.value; $('#patSo').textContent = st.s + ' %'; xf(); });
   $('#patR').addEventListener('input', (e) => { st.r = +e.target.value; $('#patRo').textContent = st.r + '°'; xf(); });
   $('#patM').checked = st.m; $('#patM').addEventListener('change', (e) => { st.m = e.target.checked; if (st.m) requestAnimationFrame(loop); });
   $('#patSvgDl').addEventListener('click', () => download(`descargas/patron/monchef_patron_${st.k}.svg`));
@@ -487,7 +551,7 @@ function tile(m, c) {
     roja: { n: 'Roja', pat: 'rojo', solid: C.rojo, on: 'blanco', apron: C.rojo, band: C.rojo, ink: C.blanco },
     vino: { n: 'Vino', pat: 'vino', solid: C.vino, on: 'blanco', apron: C.cacao, band: C.vino, ink: C.blanco },
   };
-  $('#appTh').innerHTML = Object.entries(TH).map(([k, t], i) => `<button type="button" class="chip ${i ? '' : 'on'}" data-k="${k}"><span class="dot" style="--c:${t.solid}"></span>${t.n}</button>`).join('');
+  $$('.apth').forEach((el) => (el.innerHTML = Object.entries(TH).map(([k, t], i) => `<button type="button" class="chip ${i ? '' : 'on'}" data-k="${k}" aria-pressed="${!i}"><span class="dot" style="--c:${t.solid}"></span>${t.n}</button>`).join('')));
   const sh = (cx, cy, rx, ry, o = 0.18) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${C.cacao}" opacity="${o}" filter="url(#ablur)"/>`;
   const defs = `<defs><filter id="ablur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
     <linearGradient id="kraft" x1="0" x2="1"><stop offset="0" stop-color="#D4AE7E"/><stop offset=".55" stop-color="#C79F6E"/><stop offset="1" stop-color="#B98F5E"/></linearGradient>
@@ -519,7 +583,7 @@ function tile(m, c) {
       ${lg('icono3', 'color', 142, 92, 116)}
       <text x="200" y="268" text-anchor="middle" font-family="Mosean,Montserrat" font-size="34" fill="${C.vino}">BOWL DEL DÍA</text>
       <text x="200" y="296" text-anchor="middle" font-family="Montserrat" font-weight="600" font-size="15" fill="${C.rojo}">Teriyaki de salmón</text></svg>`;
-    const story = `<svg viewBox="0 0 225 400" preserveAspectRatio="xMidYMid slice"><rect width="225" height="400" fill="${t.solid}"/>
+    const story = `<svg viewBox="0 0 225 400" preserveAspectRatio="xMidYMid meet"><rect width="225" height="400" fill="${t.solid}"/>
       ${[0, 1, 2].map((i) => `<rect x="${14 + i * 67}" y="14" width="63" height="3" rx="1.5" fill="#fff" opacity="${i ? 0.45 : 0.95}"/>`).join('')}
       ${lg('principal', t.on, 32, 120, 161)}
       <text x="112" y="268" text-anchor="middle" font-family="Mosean,Montserrat" font-size="40" fill="${t.on === 'color' ? C.vino : C.blanco}">PIDE YA</text>
@@ -535,11 +599,12 @@ function tile(m, c) {
       ${sh(250, 250, 170, 14, 0.3)}
       <g transform="rotate(-9 230 150)"><rect x="80" y="62" width="300" height="172" rx="10" fill="${P}"/>${lg('icono1', t.pat === 'rojo' ? 'blanco' : t.pat === 'vino' ? 'rojo' : 'color', 300, 180, 54)}</g>
       <g transform="rotate(5 380 160)"><rect x="232" y="78" width="300" height="172" rx="10" fill="${C.crema}"/>${lg('principal', 'color', 298, 120, 168)}</g></svg>`;
-    const grid = $('#appGrid');
-    grid.innerHTML = [['a1', bag, 'Bolsa kraft'], ['a2', bowl, 'Bowl para llevar'], ['a3', post, 'Post · redes'], ['a4', story, 'Historia 9:16'], ['a5', apron, 'Delantal'], ['a6', cards, 'Tarjetas']].map(([c, s, n]) => `<figure class="app ${c}" style="margin:0">${s}<figcaption>${n}</figcaption></figure>`).join('');
-    grid.animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: 450 });
+    const fig = ([c, s, n]) => `<figure class="app ${c}">${s}<figcaption>${n}</figcaption></figure>`;
+    $('#appGrid1').innerHTML = [['a1 tall', bag, 'Bolsa kraft'], ['a2', bowl, 'Bowl para llevar'], ['a6', cards, 'Tarjetas']].map(fig).join('');
+    $('#appGrid2').innerHTML = [['a3', post, 'Post · redes'], ['a4 story', story, 'Historia 9:16'], ['a5', apron, 'Delantal']].map(fig).join(''); $('#appGrid2 .story').style.background = t.solid;
+    $$('#appGrid1,#appGrid2').forEach((g) => g.animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: 450 }));
   }
-  $('#appTh').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $$('#appTh .chip').forEach((x) => x.classList.toggle('on', x === b)); render(b.dataset.k); });
+  $$('.apth').forEach((el) => el.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $$('.apth .chip').forEach((x) => { const on = x.dataset.k === b.dataset.k; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); render(b.dataset.k); }));
   render('clasica');
 })();
 
@@ -549,7 +614,7 @@ function tile(m, c) {
   const st = { id: 'salteado', bg: 'verde', fmt: '16x9', t: 0, play: !RM }; let d = 1, cw = 0, ch = 0, vis = false, lt = 0;
   $('#inList').innerHTML = I.LIST.map((x, i) => `<button type="button" class="in-item ${i ? '' : 'on'}" data-id="${x.id}"><b>${x.name}</b><small>${x.desc}</small></button>`).join('');
   const PLAY = '<svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="#fff"/></svg>', PAUSE = '<svg viewBox="0 0 16 16"><path d="M4 2h3v12H4zM9 2h3v12H9z" fill="#fff"/></svg>';
-  function size() { const H = pl.clientHeight, W = st.fmt === '16x9' ? pl.clientWidth : Math.round((H * 9) / 16); d = fitCanvas(pc, W, H); pc.style.width = W + 'px'; pc.style.height = H + 'px'; cw = W; ch = H; draw(); }
+  function size() { const pw = pl.clientWidth, ph = pl.clientHeight; let W, H; if (st.fmt === '16x9') { W = Math.min(pw, (ph * 16) / 9); H = (W * 9) / 16; } else { H = Math.min(ph, (pw * 16) / 9); W = (H * 9) / 16; } W = Math.round(W); H = Math.round(H); d = fitCanvas(pc, W, H); pc.style.width = W + 'px'; pc.style.height = H + 'px'; cw = W; ch = H; draw(); }
   function draw() { if (!cw) return; ctx.setTransform(d, 0, 0, d, 0, 0); I.draw(ctx, cw, ch, st.t, st.id, st.bg); $('#scrub').value = Math.round(Math.min(st.t, I.DUR) * 1000); $('#ptime').textContent = fmt(Math.min(st.t, I.DUR)) + ' s'; }
   function ui() { const b = $('#pp'); b.innerHTML = st.play ? PAUSE : PLAY; b.setAttribute('aria-label', st.play ? 'Pausar' : 'Reproducir'); }
   function loop(ts) { if (!vis || !st.play) { lt = 0; return; } const dt = lt ? Math.min(0.05, (ts - lt) / 1000) : 0; lt = ts; st.t += dt; if (st.t > I.DUR + 1.2) st.t = 0; draw(); requestAnimationFrame(loop); }
@@ -580,8 +645,8 @@ function tile(m, c) {
   ];
   if (SIZES.completo) $('#kitInfo').textContent = `Logos, íconos, patrón, paleta, tipografías e intros en un solo ZIP · ${kb(SIZES.completo)}`;
   $('#kitBtn').addEventListener('click', () => download('descargas/kits/monchef-kit-completo.zip'));
-  const CATS = [['todo', 'Todo'], ['logos', 'Logos'], ['iconos', 'Íconos'], ['patron', 'Patrón'], ['sistema', 'Color y tipo'], ['intros', 'Intros'], ['kits', 'Kits']];
-  let cat = 'todo';
+  const CATS = [['marcas', 'Logos e íconos'], ['patron', 'Patrón'], ['sistema', 'Color y tipografía'], ['intros', 'Intros'], ['kits', 'Kits']];
+  let cat = 'marcas';
   $('#dlF').innerHTML = CATS.map(([k, n], i) => `<button type="button" class="chip ${i ? '' : 'on'}" data-c="${k}">${n}</button>`).join('');
   const DLI = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v7M3 5.5L6 8.5 9 5.5M1.5 11h9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
   function thumb(it, v) {
@@ -598,7 +663,7 @@ function tile(m, c) {
       <span class="cs">${it.vars.map((x, j) => `<button type="button" class="${j ? '' : 'on'}" data-v="${x.k}" style="--c:${x.sw}" title="${esc(x.n)}" aria-label="${esc(x.n)}"></button>`).join('')}${it.vars.length ? `<span class="lbl">${esc(it.vars[0].n)}</span>` : ''}</span>
       <span class="fm">${it.fm.map((f) => `<button type="button" data-f="${f}">${DLI}${f.toUpperCase()}</button>`).join('')}</span></div>`;
   }
-  function render() { $('#dlT').innerHTML = items.map((it, i) => (cat === 'todo' || it.cat === cat ? row(it, i) : '')).join(''); }
+  function render() { $('#dlT').innerHTML = items.map((it, i) => (it.cat === cat || (cat === 'marcas' && (it.cat === 'logos' || it.cat === 'iconos')) ? row(it, i) : '')).join(''); $('#dlT').scrollTop = 0; }
   $('#dlF').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; cat = b.dataset.c; $$('#dlF .chip').forEach((x) => x.classList.toggle('on', x === b)); render(); });
   $('#dlT').addEventListener('click', (e) => {
     const r = e.target.closest('.dl-r'); if (!r) return; const it = items[+r.dataset.id];

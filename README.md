@@ -5,7 +5,8 @@ Manual de marca web de **Monchef**, construido a partir de su brandbook.
 **Ver en línea:** https://thomasgraphics.github.io/monchef-manual/
 
 ## Contenido
-- Imagotipo con despiece por scroll (tipografía, granos, bowl)
+- Láminas a pantalla completa: cada giro de la perilla (o flecha, o deslizar) pasa a la siguiente
+- Imagotipo con despiece (tipografía, granos, bowl)
 - Marca principal y secundaria: playground de fondos, contraste, zona de protección y tamaño mínimo
 - Íconos alternativos con bowl en 3D (three.js)
 - Paleta con copiado HEX/RGB/CMYK y matriz de contraste WCAG
