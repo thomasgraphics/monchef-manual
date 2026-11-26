@@ -1,0 +1,50 @@
+{
+  "color": {
+    "primario": {
+      "rojo-monchef": {
+        "$type": "color",
+        "$value": "#CE294A",
+        "$description": "RGB 206,41,74 · CMYK 13,94,59,3"
+      },
+      "vino": {
+        "$type": "color",
+        "$value": "#4D272D",
+        "$description": "RGB 77,39,45 · CMYK 45,76,52,66"
+      },
+      "verde-hoja": {
+        "$type": "color",
+        "$value": "#B9D096",
+        "$description": "RGB 185,208,150 · CMYK 34,5,51,0"
+      }
+    },
+    "secundario": {
+      "arroz-tostado": {
+        "$type": "color",
+        "$value": "#DAAF7B",
+        "$description": "RGB 218,175,123 · CMYK 14,32,55,3"
+      },
+      "cacao": {
+        "$type": "color",
+        "$value": "#1C060A",
+        "$description": "RGB 28,6,10 · CMYK 68,83,58,90"
+      }
+    }
+  },
+  "font": {
+    "titulo": {
+      "$type": "fontFamily",
+      "$value": [
+        "Mosean",
+        "Montserrat",
+        "sans-serif"
+      ]
+    },
+    "texto": {
+      "$type": "fontFamily",
+      "$value": [
+        "Montserrat",
+        "sans-serif"
+      ]
+    }
+  }
+}

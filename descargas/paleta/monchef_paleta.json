@@ -1,0 +1,82 @@
+[
+  {
+    "nombre": "Rojo Monchef",
+    "grupo": "primario",
+    "hex": "#CE294A",
+    "rgb": [
+      206,
+      41,
+      74
+    ],
+    "cmyk": [
+      13,
+      94,
+      59,
+      3
+    ]
+  },
+  {
+    "nombre": "Vino",
+    "grupo": "primario",
+    "hex": "#4D272D",
+    "rgb": [
+      77,
+      39,
+      45
+    ],
+    "cmyk": [
+      45,
+      76,
+      52,
+      66
+    ]
+  },
+  {
+    "nombre": "Verde hoja",
+    "grupo": "primario",
+    "hex": "#B9D096",
+    "rgb": [
+      185,
+      208,
+      150
+    ],
+    "cmyk": [
+      34,
+      5,
+      51,
+      0
+    ]
+  },
+  {
+    "nombre": "Arroz tostado",
+    "grupo": "secundario",
+    "hex": "#DAAF7B",
+    "rgb": [
+      218,
+      175,
+      123
+    ],
+    "cmyk": [
+      14,
+      32,
+      55,
+      3
+    ]
+  },
+  {
+    "nombre": "Cacao",
+    "grupo": "secundario",
+    "hex": "#1C060A",
+    "rgb": [
+      28,
+      6,
+      10
+    ],
+    "cmyk": [
+      68,
+      83,
+      58,
+      90
+    ]
+  }
+]

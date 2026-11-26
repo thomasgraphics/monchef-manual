@@ -1,0 +1,9 @@
+:root {
+  --mc-rojo-monchef: #CE294A; /* primario · RGB 206 41 74 · CMYK 13 94 59 3 */
+  --mc-vino: #4D272D; /* primario · RGB 77 39 45 · CMYK 45 76 52 66 */
+  --mc-verde-hoja: #B9D096; /* primario · RGB 185 208 150 · CMYK 34 5 51 0 */
+  --mc-arroz-tostado: #DAAF7B; /* secundario · RGB 218 175 123 · CMYK 14 32 55 3 */
+  --mc-cacao: #1C060A; /* secundario · RGB 28 6 10 · CMYK 68 83 58 90 */
+  --mc-font-titulo: 'Mosean', 'Montserrat', sans-serif;
+  --mc-font-texto: 'Montserrat', system-ui, sans-serif;
+}
